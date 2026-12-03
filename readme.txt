@@ -55,6 +55,15 @@ Not by default: "Leave out administrators" is on.
 
 The script is small and deferred. The server's events leave in one request at the end, after the page has gone to the visitor where PHP allows it.
 
+== External services ==
+
+This plugin connects the site to mettr (https://mettr.app), a hosted analytics service, and does nothing without its keys.
+
+* The browser script is loaded from https://mettr.app/script.js, served through the site's own /_live path. It sends page views, the page's address and referrer, scroll depth, time on page, Web Vitals and presence; it sets no cookies.
+* The server sends to https://mettr.app/api/v1/events, with the site's secret key: those browser events, crawler visits, 404s, fatal errors by class, response times, sign-ins and sign-ups with the WordPress user id, and WooCommerce carts, orders, refunds and subscriptions with their amounts. The visitor's IP address and user agent go with each event so mettr can place the visitor; mettr does not store the address.
+
+Data is sent only once the keys are set, and never from a local or development site. Terms of service: https://mettr.app/legal/terms. Privacy policy: https://mettr.app/legal/privacy.
+
 == Changelog ==
 
 = 0.1.0 =
