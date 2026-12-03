@@ -1,0 +1,34 @@
+{
+    "name": "mettr/wordpress",
+    "description": "mettr for WordPress and WooCommerce (development tools only; the plugin has no dependencies)",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require-dev": {
+        "brain/monkey": "^2.8",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+        "phpcompatibility/phpcompatibility-wp": "^2.1",
+        "phpunit/phpunit": "^13.4",
+        "wp-coding-standards/wpcs": "^3.4"
+    },
+    "autoload-dev": {
+        "classmap": [
+            "includes/"
+        ],
+        "psr-4": {
+            "Mettr\\WordPress\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "lint": "phpcs",
+        "test": [
+            "XDEBUG_MODE=coverage php -d pcov.directory=. vendor/bin/phpunit --coverage-text --coverage-clover .phpunit.cache/clover.xml",
+            "php bin/coverage-check.php .phpunit.cache/clover.xml"
+        ],
+        "package": "git archive --format=zip --prefix=mettr/ -o mettr.zip HEAD"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    }
+}

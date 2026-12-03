@@ -1,0 +1,14 @@
+# What the plugin's zip (composer package) leaves out: the plugin is
+# mettr.php, uninstall.php, includes/, readme.txt and LICENSE.
+/.github export-ignore
+/bin export-ignore
+/tests export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/CLAUDE.md export-ignore
+/README.md export-ignore
+/composer.json export-ignore
+/composer.lock export-ignore
+/phpcs.xml.dist export-ignore
+/phpunit.xml.dist export-ignore
+/sdk-contract.json export-ignore

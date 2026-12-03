@@ -1,0 +1,61 @@
+=== mettr ===
+Contributors: mettr
+Tags: analytics, realtime, woocommerce, crawlers, privacy
+Requires at least: 6.0
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 0.1.0
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Live analytics with no delay: who is on your site right now, what they do, where they came from and what broke.
+
+== Description ==
+
+mettr shows who is on your site right now, which pages they read, where they came from and what broke, the moment it happens. This plugin connects a WordPress site to it.
+
+* Page views, sources, scroll depth, time on page, Web Vitals and who is online, from mettr's script, served from your own domain so ad blockers mostly let it through.
+* Crawler visits: search engines and AI crawlers (GPTBot, ClaudeBot, PerplexityBot and more), which never run a script, seen on the server with the page and its status.
+* 404s and fatal errors, the errors by their class only.
+* Response times of a sample of requests, by what WordPress served.
+* Sign-ins and sign-ups.
+* WooCommerce: added to cart, paid orders and refunds as revenue, and WooCommerce Subscriptions' subscriptions for MRR, ARR and churn.
+
+No cookies are set and no address is kept: mettr counts a visitor by a hash that changes every day.
+
+= Third-party service =
+
+The plugin sends the events above to mettr (https://mettr.app), which needs an account. With the script on, visitors' browsers load it from your own site, which fetches it from https://mettr.app/script.js once an hour. See mettr's terms (https://mettr.app/terms) and privacy policy (https://mettr.app/privacy).
+
+== Installation ==
+
+1. Install and activate the plugin.
+2. In mettr, add the site and copy its keys (site settings, API keys).
+3. In WordPress, Settings, mettr: paste both keys and save.
+
+The secret key can be set in wp-config.php instead: `define( 'METTR_SECRET_KEY', 'sk_...' );`
+
+Nothing is sent from a site whose environment type is local or development, unless wp-config.php says `define( 'METTR_ENABLED', true );`.
+
+== Frequently Asked Questions ==
+
+= Does it need a cookie banner? =
+
+mettr sets no cookies and keeps no IP address. Ask your own counsel about your site.
+
+= Can I send my own events? =
+
+Yes: `mettr_event( 'newsletter', array( 'list' => 'weekly' ) );`
+
+= Are administrators counted? =
+
+Not by default: "Leave out administrators" is on.
+
+= Does it slow the site down? =
+
+The script is small and deferred. The server's events leave in one request at the end, after the page has gone to the visitor where PHP allows it.
+
+== Changelog ==
+
+= 0.1.0 =
+* First release.

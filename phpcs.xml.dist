@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<ruleset name="mettr">
+    <description>WordPress Coding Standards, and PHP 7.4 as the plugin's floor.</description>
+    <file>mettr.php</file>
+    <file>uninstall.php</file>
+    <file>includes</file>
+    <arg name="extensions" value="php"/>
+    <arg value="sp"/>
+    <config name="testVersion" value="7.4-"/>
+    <config name="minimum_wp_version" value="6.0"/>
+    <rule ref="WordPress">
+        <exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+    </rule>
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array" value="mettr"/>
+        </properties>
+    </rule>
+    <rule ref="PHPCompatibilityWP"/>
+</ruleset>
