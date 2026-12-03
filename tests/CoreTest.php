@@ -31,6 +31,11 @@ final class CoreTest extends TestCase
         self::assertSame($shared['response_time_sample'], Contract::RESPONSE_TIME_SAMPLE);
         self::assertSame($shared['crawler_pattern'], Contract::CRAWLER_PATTERN);
         self::assertSame($shared['cloudflare'], Contract::CLOUDFLARE);
+        unset($shared['mcp']['about']);
+        self::assertSame($shared['mcp'], [
+            'methods' => Contract::MCP_METHODS, 'props' => Contract::MCP_PROPS, 'outcomes' => Contract::MCP_OUTCOMES,
+            'error_length' => Contract::MCP_ERROR_LENGTH, 'meta' => Contract::MCP_META, 'session_header' => Contract::MCP_SESSION_HEADER,
+        ]);
     }
 
     /**

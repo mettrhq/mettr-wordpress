@@ -32,6 +32,13 @@ final class Plugin {
 	private $proxy;
 
 	/**
+	 * Calls to the site's own MCP server.
+	 *
+	 * @var Mcp
+	 */
+	private $mcp;
+
+	/**
 	 * $_SERVER, or a test's.
 	 *
 	 * @var array<string, mixed>
@@ -58,6 +65,7 @@ final class Plugin {
 	public function __construct( Client $client, array $server, array $runtime = array() ) {
 		$this->client  = $client;
 		$this->proxy   = new Proxy( $client );
+		$this->mcp     = new Mcp( $client, $server );
 		$this->server  = $server;
 		$this->runtime = array_merge(
 			array(
@@ -98,6 +106,7 @@ final class Plugin {
 		add_action( 'wp_login', array( $this, 'logged_in' ), 10, 2 );
 		add_action( 'user_register', array( $this, 'registered' ) );
 		add_action( 'shutdown', array( $this, 'shutdown' ), 0 );
+		$this->mcp->register();
 	}
 
 	/**
@@ -107,6 +116,15 @@ final class Plugin {
 	 */
 	public function client() {
 		return $this->client;
+	}
+
+	/**
+	 * Calls to the site's own MCP server.
+	 *
+	 * @return Mcp
+	 */
+	public function mcp() {
+		return $this->mcp;
 	}
 
 	/**
@@ -236,7 +254,11 @@ final class Plugin {
 			$status  = call_user_func( $this->runtime['status'] );
 
 			$this->fatal( $visitor );
-			$this->client->finished( false === $status ? 200 : (int) $status, ( microtime( true ) - $started ) * 1000, $this->route(), $visitor );
+
+			// An MCP client's request is no page visit: its calls went as mcp.* events.
+			if ( ! $this->mcp->seen() ) {
+				$this->client->finished( false === $status ? 200 : (int) $status, ( microtime( true ) - $started ) * 1000, $this->route(), $visitor );
+			}
 		}
 
 		if ( ! $this->client->pending() ) {

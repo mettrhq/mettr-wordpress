@@ -36,6 +36,13 @@ It sends nothing on a site whose environment type is `local` or
 - **Response times** of 5% of requests, by what WordPress served
   (`single:post`, `archive:product`, `front-page`, `rest`, ...).
 - **Sign-ins and sign-ups** (`login`, `signup`), as the user's.
+- **Calls to your MCP server** (`mcp.connect`, `mcp.tool`, `mcp.resource`,
+  `mcp.prompt`): with the MCP Adapter, or any MCP server on the REST API,
+  each call an AI assistant makes, with the tool's, resource's or prompt's
+  name, the assistant, how it ended (a 401 from the REST API's auth
+  included) and how long it took. Never the arguments, the answer, an
+  error's message, or the assistant's address or user agent; the session
+  only as a hash. Such a request sends no crawl or timing. Read with Pro.
 - **WooCommerce**: `add_to_cart`, every paid order as revenue before tax
   (once, however many hooks fire), refunds as negative revenue, and
   WooCommerce Subscriptions' subscriptions for MRR, ARR and churn. Orders

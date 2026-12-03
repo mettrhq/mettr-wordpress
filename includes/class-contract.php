@@ -43,6 +43,23 @@ final class Contract {
 	const SCRIPT_CACHE_SECONDS = 3600;
 	const SCRIPT_RETRY_SECONDS = 60;
 
+	/** Calls to the site's own MCP server (Mcp), each as its event. */
+	const MCP_METHODS        = array(
+		'initialize'      => 'mcp.connect',
+		'server/discover' => 'mcp.connect',
+		'tools/call'      => 'mcp.tool',
+		'resources/read'  => 'mcp.resource',
+		'prompts/get'     => 'mcp.prompt',
+	);
+	const MCP_PROPS          = array( 'tool', 'resource', 'prompt', 'client', 'client_version', 'protocol', 'outcome', 'status', 'duration_ms', 'error_code', 'error', 'session' );
+	const MCP_OUTCOMES       = array( 'ok', 'tool_error', 'error', 'sign_in', 'forbidden', 'throttled', 'failed' );
+	const MCP_ERROR_LENGTH   = 200;
+	const MCP_META           = array(
+		'client_info'      => 'io.modelcontextprotocol/clientInfo',
+		'protocol_version' => 'io.modelcontextprotocol/protocolVersion',
+	);
+	const MCP_SESSION_HEADER = 'Mcp-Session-Id';
+
 	const TIMEOUT_SECONDS      = 3;
 	const RESPONSE_TIME_SAMPLE = 0.05;
 
