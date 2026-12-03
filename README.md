@@ -8,7 +8,7 @@ WordPress 6.0+, PHP 7.4+. No dependencies.
 
 Upload `mettr.zip` under Plugins, Add New, Upload Plugin (or unzip it into
 `wp-content/plugins/mettr`) and activate it. Then Settings, mettr: paste the
-site's keys (mettr, site settings, "API keys").
+site's keys (mettr, site settings, "Tracking").
 
 The secret key can live in `wp-config.php` instead, out of the database:
 

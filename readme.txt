@@ -30,7 +30,7 @@ The plugin sends the events above to mettr (https://mettr.app), which needs an a
 == Installation ==
 
 1. Install and activate the plugin.
-2. In mettr, add the site and copy its keys (site settings, API keys).
+2. In mettr, add the site and copy its keys (site settings, Tracking).
 3. In WordPress, Settings, mettr: paste both keys and save.
 
 The secret key can be set in wp-config.php instead: `define( 'METTR_SECRET_KEY', 'sk_...' );`

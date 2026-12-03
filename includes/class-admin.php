@@ -120,7 +120,7 @@ final class Admin {
 	 * @return void
 	 */
 	public function keys_intro() {
-		echo '<p>' . esc_html__( "Both keys are in mettr, the site's settings, API keys. The secret key can live in wp-config.php instead: define( 'METTR_SECRET_KEY', '...' );", 'mettr' ) . '</p>';
+		echo '<p>' . esc_html__( "Both keys are in mettr, the site's settings, Tracking. The secret key can live in wp-config.php instead: define( 'METTR_SECRET_KEY', '...' );", 'mettr' ) . '</p>';
 	}
 
 	/**
