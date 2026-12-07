@@ -32,7 +32,8 @@ It sends nothing on a site whose environment type is `local` or
   link previews never run a script; the plugin sees them on the server,
   with the page and its status.
 - **404s** and **fatal errors**, the latter by their class only, never the
-  message.
+  message; each with the page the visitor came from (the `Referer` header),
+  so mettr tells a broken link on your own site from a scanner's guess.
 - **Response times** of 5% of requests, by what WordPress served
   (`single:post`, `archive:product`, `front-page`, `rest`, ...).
 - **Sign-ins and sign-ups** (`login`, `signup`), as the user's.

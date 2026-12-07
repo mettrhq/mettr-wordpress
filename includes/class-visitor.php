@@ -51,6 +51,15 @@ final class Visitor {
 	public $staff = false;
 
 	/**
+	 * The page they came from (the Referer header): sent with errors alone,
+	 * so mettr tells a broken link on the site from a scanner's guess,
+	 * which comes with none.
+	 *
+	 * @var string|null
+	 */
+	public $referrer;
+
+	/**
 	 * A visitor with what is known.
 	 *
 	 * @param string|null $url        The page's URL.
@@ -58,13 +67,15 @@ final class Visitor {
 	 * @param string|null $user_agent The browser.
 	 * @param string|null $user_id    The signed-in user.
 	 * @param bool        $staff      Whether the visitor is staff.
+	 * @param string|null $referrer   The page they came from.
 	 */
-	public function __construct( $url = null, $ip = null, $user_agent = null, $user_id = null, $staff = false ) {
+	public function __construct( $url = null, $ip = null, $user_agent = null, $user_id = null, $staff = false, $referrer = null ) {
 		$this->url        = $url;
 		$this->ip         = $ip;
 		$this->user_agent = $user_agent;
 		$this->user_id    = $user_id;
 		$this->staff      = $staff;
+		$this->referrer   = $referrer;
 	}
 
 	/**
@@ -96,7 +107,8 @@ final class Visitor {
 			self::ip( $relay, self::header( $server, 'HTTP_CF_CONNECTING_IP' ) ),
 			self::header( $server, 'HTTP_USER_AGENT' ),
 			$user > 0 ? (string) $user : null,
-			$staff
+			$staff,
+			self::header( $server, 'HTTP_REFERER' )
 		);
 	}
 

@@ -76,9 +76,10 @@ final class CoreTest extends TestCase
             'REMOTE_ADDR' => '10.0.0.1',
             'HTTP_X_FORWARDED_FOR' => '198.51.100.9, 10.0.0.1',
             'HTTP_USER_AGENT' => 'Mozilla/5.0',
+            'HTTP_REFERER' => 'https://example.com/',
         ], true, false);
 
-        self::assertEquals(new Visitor('https://example.com/pricing?x=1', '198.51.100.9', 'Mozilla/5.0', '42'), $visitor);
+        self::assertEquals(new Visitor('https://example.com/pricing?x=1', '198.51.100.9', 'Mozilla/5.0', '42', false, 'https://example.com/'), $visitor);
 
         $this->user = 0;
         self::assertEquals(new Visitor('http://localhost/', '10.0.0.1', null, null, true), Visitor::current(['REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_FOR' => 'x', 'HTTP_USER_AGENT' => ['not', 'text']], true, true));

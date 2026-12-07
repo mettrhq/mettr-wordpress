@@ -111,6 +111,27 @@ final class ClientTest extends TestCase
         ], $this->events());
     }
 
+    public function test_an_error_goes_with_the_page_the_visitor_came_from(): void
+    {
+        $client = $this->client(1.0);
+        $came = new Visitor('https://example.com/old', null, null, null, false, 'https://example.com/docs');
+
+        $client->finished(404, 3, null, $came);
+        $client->error('PaymentFailed', [], $came);
+        // One the event names wins, even on another kind of event.
+        $client->record(['type' => 'pageview', 'referrer' => 'https://www.google.com/'], $came);
+        $client->event('signup', [], $came);
+        // Empty, or longer than mettr takes: left out.
+        $client->error('404', [], new Visitor(null, null, null, null, false, ''));
+        $client->error('404', [], new Visitor(null, null, null, null, false, 'https://example.com/' . str_repeat('a', Client::MAX_REFERRER)));
+        $client->flush();
+
+        self::assertSame(
+            ['https://example.com/docs', 'https://example.com/docs', 'https://www.google.com/', null, null, null],
+            array_map(static fn (array $event): ?string => $event['referrer'] ?? null, $this->events()),
+        );
+    }
+
     public function test_neither_404s_nor_crawls_when_told_not_to(): void
     {
         $this->options += ['not_found' => false, 'crawlers' => false];

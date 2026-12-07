@@ -17,6 +17,11 @@ defined( 'ABSPATH' ) || exit;
 final class Client {
 
 	/**
+	 * The longest referrer mettr takes: a longer one is left out.
+	 */
+	const MAX_REFERRER = 8000;
+
+	/**
 	 * The site's settings.
 	 *
 	 * @var Settings
@@ -151,6 +156,7 @@ final class Client {
 				'url'        => array_key_exists( 'url', $event ) ? $event['url'] : $visitor->url,
 				'ip'         => isset( $event['ip'] ) ? $event['ip'] : $visitor->ip,
 				'user_agent' => isset( $event['user_agent'] ) ? $event['user_agent'] : $visitor->user_agent,
+				'referrer'   => self::error_referrer( $event, $visitor ),
 				// A crawl is nobody's (mettr refuses one with a user).
 				'user_id'    => 'crawl' === $event['type'] ? null : ( isset( $event['user_id'] ) ? $event['user_id'] : $visitor->user_id ),
 				'props'      => empty( $event['props'] ) ? null : $event['props'],
@@ -167,6 +173,21 @@ final class Client {
 		if ( count( $this->events ) >= Contract::BATCH ) {
 			$this->flush();
 		}
+	}
+
+	/**
+	 * An error's referrer as mettr takes it: the visitor's, unless the event
+	 * names its own; none for an empty one or one too long. mettr strips its
+	 * secrets before it keeps it.
+	 *
+	 * @param array<string, mixed> $event   The event.
+	 * @param Visitor              $visitor Who it is about.
+	 * @return string|null
+	 */
+	private static function error_referrer( array $event, Visitor $visitor ) {
+		$referrer = isset( $event['referrer'] ) ? $event['referrer'] : ( 'error' === $event['type'] ? $visitor->referrer : null );
+
+		return null === $referrer || '' === $referrer || strlen( $referrer ) > self::MAX_REFERRER ? null : $referrer;
 	}
 
 	/**
