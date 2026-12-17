@@ -171,17 +171,19 @@ final class ClientTest extends TestCase
         $body = json_encode(['key' => 'pk_test', 'events' => [
             ['type' => 'pageview', 'url' => 'https://example.com/a', 'referrer' => 'https://google.com/', 'user_id' => 'forged', 'ts' => '2020-01-01'],
             ['type' => 'revenue', 'name' => 'fake', 'revenue' => ['amount' => 1000, 'currency' => 'USD']],
+            ['type' => 'error', 'name' => 'js_error', 'url' => 'https://example.com/a', 'props' => ['message' => 'x is not defined', 'class' => 'ReferenceError', 'line' => 3]],
             ['type' => 'vital', 'url' => 'https://example.com/a', 'props' => ['lcp' => 1200]],
             ['type' => 'presence', 'url' => 42],
             'nonsense',
         ]]);
 
-        self::assertSame([202, ['Content-Type' => 'application/json'], '{"accepted":3}'], $proxy->answer('POST', '/_live/events', (string) $body, $this->visitor()));
+        self::assertSame([202, ['Content-Type' => 'application/json'], '{"accepted":4}'], $proxy->answer('POST', '/_live/events', (string) $body, $this->visitor()));
         $client->flush();
 
         $seen = ['ip' => '203.0.113.7', 'user_agent' => 'Mozilla/5.0', 'user_id' => '42'];
         self::assertSame([
             ['type' => 'pageview', 'url' => 'https://example.com/a', 'referrer' => 'https://google.com/'] + $seen,
+            ['type' => 'error', 'name' => 'js_error', 'url' => 'https://example.com/a', 'props' => ['message' => 'x is not defined', 'class' => 'ReferenceError', 'line' => 3]] + $seen,
             ['type' => 'vital', 'url' => 'https://example.com/a', 'props' => ['lcp' => 1200]] + $seen,
             ['type' => 'presence'] + $seen,
         ], $this->events());

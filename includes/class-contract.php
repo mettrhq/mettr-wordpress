@@ -38,7 +38,7 @@ final class Contract {
 	const PROXY_PATH           = '_live';
 	const PROXY_MAX_BYTES      = 65536;
 	const PROXY_MAX_EVENTS     = 20;
-	const PROXY_TYPES          = array( 'pageview', 'event', 'engagement', 'vital', 'presence' );
+	const PROXY_TYPES          = array( 'pageview', 'event', 'error', 'engagement', 'vital', 'presence' );
 	const PROXY_FIELDS         = array( 'type', 'name', 'url', 'referrer', 'props', 'automated' );
 	const SCRIPT_CACHE_SECONDS = 3600;
 	const SCRIPT_RETRY_SECONDS = 60;

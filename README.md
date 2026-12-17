@@ -23,8 +23,8 @@ It sends nothing on a site whose environment type is `local` or
 
 ## What it sends
 
-- **Page views, navigation, scroll depth, time on page, Web Vitals and who
-  is online**, from mettr's script, added to every page's `<head>`. The
+- **Page views, navigation, scroll depth, time on page, Web Vitals,
+  JavaScript errors and who is online**, from mettr's script, added to every page's `<head>`. The
   script and its events go through `/_live` on your own domain, so ad
   blockers mostly let them through and each event carries the visitor's
   address and their WordPress user id.
