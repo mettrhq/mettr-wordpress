@@ -113,7 +113,7 @@ final class Visitor {
 		$user   = get_current_user_id();
 		$place  = null;
 
-		if ( self::via_cloudflare( $relay ) ) {
+		if ( self::placed_by_cloudflare( $relay, self::header( $server, 'HTTP_CF_CONNECTING_IP' ) ) ) {
 			$headers = array();
 
 			foreach ( array_merge( array_values( Place::HEADERS ), array( Place::WORKER ) ) as $name ) {
@@ -178,6 +178,22 @@ final class Visitor {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Whether Cloudflare's word on the visitor's place counts: it relayed the
+	 * request, or the relay is the visitor's address already (Cloudflare's
+	 * own plugin, X-Forwarded-For), so that the two agree. Sent past
+	 * Cloudflare, such a request could misplace only its own sender.
+	 *
+	 * @param string|null $relay      The address the request came from.
+	 * @param string|null $connecting CF-Connecting-IP.
+	 * @return bool
+	 */
+	private static function placed_by_cloudflare( $relay, $connecting ) {
+		$source = self::unmapped( $relay );
+
+		return null !== $source && ( self::via_cloudflare( $relay ) || self::unmapped( $connecting ) === $source );
 	}
 
 	/**

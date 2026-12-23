@@ -116,6 +116,16 @@ final class CoreTest extends TestCase
         self::assertNull(self::placed(['HTTP_CF_IPCOUNTRY' => 'UA', 'REMOTE_ADDR' => '203.0.113.7']));
     }
 
+    public function test_the_relay_may_be_the_visitors_address_already(): void
+    {
+        $from = static fn (string $relay, string $connecting): ?array => self::placed(['HTTP_CF_IPCOUNTRY' => 'UA', 'HTTP_CF_CONNECTING_IP' => $connecting, 'REMOTE_ADDR' => $relay]);
+
+        self::assertSame(['country' => 'UA'], $from('::ffff:203.0.113.9', '203.0.113.9'));
+        self::assertSame(['country' => 'UA'], $from('2001:db8::7', '2001:DB8:0::7'));
+        self::assertNull($from('198.51.100.4', '203.0.113.9'));
+        self::assertNull($from('nonsense', 'nonsense'));
+    }
+
     public function test_the_workers_place_once_it_is_on(): void
     {
         $kyiv = ['country' => 'UA', 'city' => 'Kyiv'];
