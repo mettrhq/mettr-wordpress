@@ -155,6 +155,8 @@ final class Client {
 				// An event that says its own address keeps it, even none.
 				'url'        => array_key_exists( 'url', $event ) ? $event['url'] : $visitor->url,
 				'ip'         => isset( $event['ip'] ) ? $event['ip'] : $visitor->ip,
+				// The visitor's, so never beside an address the event names itself.
+				'place'      => isset( $event['ip'] ) ? null : $visitor->place,
 				'user_agent' => isset( $event['user_agent'] ) ? $event['user_agent'] : $visitor->user_agent,
 				'referrer'   => self::error_referrer( $event, $visitor ),
 				// A crawl is nobody's (mettr refuses one with a user).

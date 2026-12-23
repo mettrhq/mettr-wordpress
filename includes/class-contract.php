@@ -95,4 +95,9 @@ final class Contract {
 		'2a06:98c0::/29',
 		'2c0f:f248::/32',
 	);
+
+	/**
+	 * Carries the visitor's place from a Cloudflare Worker to the site behind it.
+	 */
+	const PLACE_HEADER = 'Mettr-Place';
 }

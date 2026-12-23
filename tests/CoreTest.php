@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mettr\WordPress\Tests;
 
 use Mettr\WordPress\Contract;
+use Mettr\WordPress\Place;
 use Mettr\WordPress\Settings;
 use Mettr\WordPress\Visitor;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -84,6 +85,48 @@ final class CoreTest extends TestCase
         $this->user = 0;
         self::assertEquals(new Visitor('http://localhost/', '10.0.0.1', null, null, true), Visitor::current(['REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_FOR' => 'x', 'HTTP_USER_AGENT' => ['not', 'text']], true, true));
         self::assertSame('https://localhost/', Visitor::current(['HTTPS' => '1'], false, false)->url);
+    }
+
+    /**
+     * @param array<string, mixed> $server
+     * @return array<string, string|float>|null
+     */
+    private static function placed(array $server, bool $worker = false): ?array
+    {
+        return Visitor::current($server + ['REMOTE_ADDR' => '104.16.0.1'], false, false, $worker)->place;
+    }
+
+    public function test_the_place_in_cloudflares_headers(): void
+    {
+        self::assertSame(
+            ['country' => 'PL', 'region' => 'Lesser Poland', 'region_code' => '12', 'city' => 'Kraków', 'lat' => 50.06, 'lon' => 19.94, 'timezone' => 'Europe/Warsaw'],
+            self::placed([
+                'HTTP_CF_IPCOUNTRY' => 'PL', 'HTTP_CF_REGION' => 'Lesser Poland', 'HTTP_CF_REGION_CODE' => '12', 'HTTP_CF_IPCITY' => 'Kraków',
+                'HTTP_CF_IPLATITUDE' => '50.06', 'HTTP_CF_IPLONGITUDE' => '19.94', 'HTTP_CF_TIMEZONE' => 'Europe/Warsaw',
+            ]),
+        );
+        self::assertSame(['country' => 'UA'], self::placed(['HTTP_CF_IPCOUNTRY' => 'UA', 'HTTP_CF_IPCITY' => "\xC3", 'HTTP_CF_IPLATITUDE' => '91', 'HTTP_CF_TIMEZONE' => 'a b']));
+    }
+
+    public function test_no_place_without_a_country_or_away_from_cloudflare(): void
+    {
+        self::assertNull(self::placed([]));
+        self::assertNull(self::placed(['HTTP_CF_IPCOUNTRY' => 'XX']));
+        self::assertNull(self::placed(['HTTP_CF_IPCOUNTRY' => 'T1']));
+        self::assertNull(self::placed(['HTTP_CF_IPCOUNTRY' => 'UA', 'REMOTE_ADDR' => '203.0.113.7']));
+    }
+
+    public function test_the_workers_place_once_it_is_on(): void
+    {
+        $kyiv = ['country' => 'UA', 'city' => 'Kyiv'];
+        $handed = static fn (mixed $place): array => ['HTTP_METTR_PLACE' => rawurlencode((string) json_encode($place)), 'HTTP_CF_IPCOUNTRY' => 'DE'];
+
+        self::assertSame('HTTP_' . strtoupper(str_replace('-', '_', Contract::PLACE_HEADER)), Place::WORKER);
+        self::assertSame(['country' => 'DE'], self::placed($handed($kyiv)));
+        self::assertSame($kyiv, self::placed($handed($kyiv), true));
+        self::assertSame(['country' => 'DE'], self::placed($handed('nonsense'), true));
+        self::assertSame(['country' => 'DE'], self::placed(['HTTP_CF_IPCOUNTRY' => 'DE'], true));
+        self::assertFalse((new Settings())->worker());
     }
 
     public function test_settings_read_the_option_over_the_defaults(): void

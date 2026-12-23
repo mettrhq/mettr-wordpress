@@ -72,6 +72,11 @@ came from Cloudflare's own ranges. Behind a proxy of your own, tick "Read
 the visitor's address from X-Forwarded-For"; never otherwise, as anyone can
 send that header.
 
+Behind Cloudflare, visitors are placed where it says they are: the country,
+and the city once the zone adds visitor location headers. With a Worker in
+front of the site that hands the place on (`withPlace` of
+`@mettr/cloudflare`), set `METTR_WORKER` to `true` in `wp-config.php`.
+
 ## Development
 
 ```bash

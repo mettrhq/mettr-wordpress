@@ -99,6 +99,16 @@ final class Settings {
 	}
 
 	/**
+	 * Whether a Cloudflare Worker in front of the site hands on the
+	 * visitor's place: METTR_WORKER in wp-config.php.
+	 *
+	 * @return bool
+	 */
+	public function worker() {
+		return (bool) $this->constant( 'METTR_WORKER' );
+	}
+
+	/**
 	 * Whether anything is sent: METTR_ENABLED, or else once a key is set on
 	 * a site that is not local or in development.
 	 *

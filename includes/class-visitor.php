@@ -60,6 +60,13 @@ final class Visitor {
 	public $referrer;
 
 	/**
+	 * Where they are, when known better than by the address (Place).
+	 *
+	 * @var array<string, string|float>|null
+	 */
+	public $place;
+
+	/**
 	 * A visitor with what is known.
 	 *
 	 * @param string|null $url        The page's URL.
@@ -68,14 +75,16 @@ final class Visitor {
 	 * @param string|null $user_id    The signed-in user.
 	 * @param bool        $staff      Whether the visitor is staff.
 	 * @param string|null $referrer   The page they came from.
+	 * @param array|null  $place      Where they are.
 	 */
-	public function __construct( $url = null, $ip = null, $user_agent = null, $user_id = null, $staff = false, $referrer = null ) {
+	public function __construct( $url = null, $ip = null, $user_agent = null, $user_id = null, $staff = false, $referrer = null, $place = null ) {
 		$this->url        = $url;
 		$this->ip         = $ip;
 		$this->user_agent = $user_agent;
 		$this->user_id    = $user_id;
 		$this->staff      = $staff;
 		$this->referrer   = $referrer;
+		$this->place      = $place;
 	}
 
 	/**
@@ -84,9 +93,10 @@ final class Visitor {
 	 * @param array<string, mixed> $server         $_SERVER, or a test's.
 	 * @param bool                 $trust_forwarded Take X-Forwarded-For's first address (a site behind its own proxy).
 	 * @param bool                 $staff          Whether the signed-in user is staff.
+	 * @param bool                 $worker         Whether a Cloudflare Worker in front hands the place on.
 	 * @return self
 	 */
-	public static function current( array $server, $trust_forwarded, $staff ) {
+	public static function current( array $server, $trust_forwarded, $staff, $worker = false ) {
 		$relay = null;
 
 		if ( $trust_forwarded ) {
@@ -101,6 +111,17 @@ final class Visitor {
 		$scheme = $https ? 'https' : 'http';
 		$host   = self::header( $server, 'HTTP_HOST' );
 		$user   = get_current_user_id();
+		$place  = null;
+
+		if ( self::via_cloudflare( $relay ) ) {
+			$headers = array();
+
+			foreach ( array_merge( array_values( Place::HEADERS ), array( Place::WORKER ) ) as $name ) {
+				$headers[ $name ] = self::header( $server, $name );
+			}
+
+			$place = Place::of( $headers, $worker );
+		}
 
 		return new self(
 			$scheme . '://' . ( null === $host ? 'localhost' : $host ) . (string) self::header( $server, 'REQUEST_URI', '/' ),
@@ -108,7 +129,8 @@ final class Visitor {
 			self::header( $server, 'HTTP_USER_AGENT' ),
 			$user > 0 ? (string) $user : null,
 			$staff,
-			self::header( $server, 'HTTP_REFERER' )
+			self::header( $server, 'HTTP_REFERER' ),
+			$place
 		);
 	}
 
@@ -135,15 +157,27 @@ final class Visitor {
 
 		$visitor = self::unmapped( $connecting );
 
-		if ( null !== $visitor ) {
+		return null !== $visitor && self::via_cloudflare( $relay ) ? $visitor : $source;
+	}
+
+	/**
+	 * Whether Cloudflare relayed the request, so its headers can be believed.
+	 *
+	 * @param string|null $relay The address the request came from.
+	 * @return bool
+	 */
+	private static function via_cloudflare( $relay ) {
+		$source = self::unmapped( $relay );
+
+		if ( null !== $source ) {
 			foreach ( Contract::CLOUDFLARE as $range ) {
 				if ( self::in_range( $source, $range ) ) {
-					return $visitor;
+					return true;
 				}
 			}
 		}
 
-		return $source;
+		return false;
 	}
 
 	/**

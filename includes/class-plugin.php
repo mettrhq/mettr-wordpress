@@ -136,7 +136,7 @@ final class Plugin {
 		$settings = $this->client->settings();
 		$staff    = $settings->track( 'exclude_staff' ) && current_user_can( 'manage_options' );
 
-		return Visitor::current( $this->server, $settings->track( 'trust_forwarded' ), $staff );
+		return Visitor::current( $this->server, $settings->track( 'trust_forwarded' ), $staff, $settings->worker() );
 	}
 
 	/**

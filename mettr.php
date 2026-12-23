@@ -22,6 +22,7 @@ define( 'METTR_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/class-contract.php';
 require_once __DIR__ . '/includes/class-settings.php';
+require_once __DIR__ . '/includes/class-place.php';
 require_once __DIR__ . '/includes/class-visitor.php';
 require_once __DIR__ . '/includes/class-client.php';
 require_once __DIR__ . '/includes/class-proxy.php';
